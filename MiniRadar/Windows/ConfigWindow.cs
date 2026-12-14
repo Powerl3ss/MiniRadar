@@ -18,16 +18,13 @@ namespace MiniRadar.Windows;
 /// <summary>Roue flottante et éditeur de la rubrique sélectionnée.</summary>
 public sealed partial class ConfigWindow : Window, IDisposable
 {
-    private enum Page { Home, Players, Display, About }
+    private enum Page { Home, Players, Display }
 
-    private static readonly Page[] Sections = { Page.Home, Page.Players, Page.Display, Page.About };
+    private static readonly Page[] Sections = { Page.Home, Page.Players, Page.Display };
     private readonly Powerl3ss.Settings.SettingsDial dial = new(Plugin.PluginInterface.UiBuilder.FontAtlas,
         (FontAwesomeIcon.Home, "Accueil"),
         (FontAwesomeIcon.Users, "Joueurs"),
-        (FontAwesomeIcon.Palette, "Affichage"),
-        (FontAwesomeIcon.InfoCircle, "À propos"));
-
-    private const string RepoUrl = "https://github.com/Powerl3ss/MiniRadar";
+        (FontAwesomeIcon.Palette, "Affichage"));
 
     private readonly Plugin plugin;
     private Configuration Cfg => plugin.Configuration;
@@ -38,8 +35,6 @@ public sealed partial class ConfigWindow : Window, IDisposable
     private IDisposable? windowStyle;
     private IDisposable? windowColors;
 
-    private Task<IDalamudTextureWrap?>? logoTask;
-
     public ConfigWindow(Plugin plugin)
         : base("MiniRadar | Réglages###MiniRadarSettings",
                ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoScrollbar |
@@ -47,14 +42,7 @@ public sealed partial class ConfigWindow : Window, IDisposable
     {
         this.plugin = plugin;
         SizeCondition = ImGuiCond.Always;
-
-        // Vraies polices de grande taille (au lieu d'agrandir le texte, ce qui le rend flou).
-        var atlas = Plugin.PluginInterface.UiBuilder.FontAtlas;
-        // La police par défaut est dessinée à des tailles fixes : toute autre taille est étirée et devient floue.
-        heroFont = atlas.NewDelegateFontHandle(e => e.OnPreBuild(tk => tk.AddDalamudDefaultFont(24f)));
     }
-
-    private readonly IFontHandle heroFont;
 
     // Tailles en pixels "non mis à l'échelle" (Dalamud applique l'échelle de l'interface).
     private const float HeaderHeight = 44f;
@@ -85,9 +73,6 @@ public sealed partial class ConfigWindow : Window, IDisposable
     {
         FlushSave();
         dial.Dispose();
-        heroFont.Dispose();
-        if (logoTask is { IsCompletedSuccessfully: true })
-            logoTask.Result?.Dispose();
     }
 
     // =================================================================== Cadre
@@ -154,41 +139,6 @@ public sealed partial class ConfigWindow : Window, IDisposable
             IsOpen = false;
     }
 
-    private void DrawLogo(float size)
-    {
-        logoTask ??= LoadLogoAsync();
-        if (logoTask is { IsCompletedSuccessfully: true, Result: { } logo })
-        {
-            ImGui.Image(logo.Handle, new Vector2(size, size));
-            return;
-        }
-
-        // Le temps que le logo charge : pastille avec une icône de graphique.
-        var min = ImGui.GetCursorScreenPos();
-        var max = min + new Vector2(size, size);
-        ImGui.GetWindowDrawList().AddRectFilled(min, max, Col(Accent), 8f * S);
-        DrawIconCentered(FontAwesomeIcon.Crosshairs, min, max, OnAccent);
-        ImGui.Dummy(new Vector2(size, size));
-    }
-
-    private static async Task<IDalamudTextureWrap?> LoadLogoAsync()
-    {
-        try
-        {
-            await using var stream = typeof(ConfigWindow).Assembly.GetManifestResourceStream("MiniRadar.icon.png");
-            if (stream == null)
-                return null;
-            using var memory = new MemoryStream();
-            await stream.CopyToAsync(memory);
-            return await Plugin.TextureProvider.CreateFromImageAsync(memory.ToArray());
-        }
-        catch (Exception ex)
-        {
-            Plugin.Log.Debug(ex, "Logo introuvable");
-            return null;
-        }
-    }
-
     private void DrawPage()
     {
         var pad = PanelGap;
@@ -208,7 +158,6 @@ public sealed partial class ConfigWindow : Window, IDisposable
             case Page.Home: DrawHomePage(); break;
             case Page.Players: DrawPlayersPage(); break;
             case Page.Display: DrawDisplayPage(); break;
-            case Page.About: DrawAboutPage(); break;
         }
         // La page s'arrête au bas de son dernier élément, sans marge en plus.
         ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, ImGui.GetItemRectMax().Y));
@@ -539,71 +488,4 @@ public sealed partial class ConfigWindow : Window, IDisposable
             SaveSoon();
     }
 
-    // =================================================================== À propos
-
-    private void DrawAboutPage()
-    {
-        var version = Plugin.PluginInterface.Manifest.AssemblyVersion.ToString();
-        Block(() =>
-        {
-            var start = ImGui.GetCursorPos();
-            DrawLogo(64f * S);
-            ImGui.SameLine(0, 16f * S);
-            ImGui.BeginGroup();
-            ImGui.SetCursorPosY(start.Y + 6f * S);
-            using (heroFont.Push())
-                ImGui.TextUnformatted("MiniRadar");
-            ImGui.SameLine(0, 10f * S);
-            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + 2f * S);
-            Chip($"Version {version}");
-            TextDimmed("Le plugin lit seulement ce que ton jeu connaît déjà : il n'envoie rien, et rien n'est enregistré sur les joueurs croisés. Il ne voit que les joueurs chargés autour de toi, pas toute la zone.");
-            ImGui.Dummy(new Vector2(0f, 2f * S));
-            // Les deux lignes des crédits se suivent de près.
-            using (ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, new Vector2(ImGui.GetStyle().ItemSpacing.X, 2f * S)))
-                ImGui.TextUnformatted("Créé par Powerl3ss.");
-            TextDimmed("Claude, l'IA d'Anthropic, a grandement participé à son développement.");
-            ImGui.EndGroup();
-        });
-
-        SectionTitle("Commandes");
-        Block(() =>
-        {
-            CommandRow("/radar", "Affiche ou masque les points sur la minimap");
-            CommandRow("/radar config", "Ouvre ces réglages");
-            CommandRow("/radar debug", "Affiche l'état de la minimap dans le chat");
-        });
-
-        SectionTitle("Diagnostic");
-        Block(() =>
-        {
-            var map = plugin.Minimap;
-            var state = map.Available ? "Visible" : "Indisponible";
-            Row(() => ImGui.TextUnformatted("Minimap du jeu"), PillWidth(state, dot: true), () =>
-                Pill(state, map.Available ? Success : Danger, dot: true, centerInFrame: true));
-            TextDimmed($"Position : {map.Position.X:0}, {map.Position.Y:0}  |  échelle : {map.Scale:0.00}  |  zoom : {map.Zoom:0.00}");
-            TextDimmed($"Rotation : {map.Rotation:0.00}{(map.NorthLocked ? " (nord fixe)" : string.Empty)}  |  carte : {map.MapId}  |  échelle de la carte : {map.ZoneScale:0.00}");
-            TextDimmed($"Forme : {(Cfg.MapShape == MinimapShape.Square ? "carrée" : "ronde")}  |  zone de la carte : {map.AreaHalfSize:0.0}  |  bord utilisé : {plugin.EdgeSize(map):0.0}");
-            var area = plugin.AreaMap;
-            var areaState = area.Available ? "Visible" : string.IsNullOrEmpty(area.Status) ? "Fermée" : area.Status;
-            Row(() => ImGui.TextUnformatted("Grande carte"), PillWidth(areaState, dot: true), () =>
-                Pill(areaState, area.Available ? Success : TextDim, dot: true, centerInFrame: true));
-            if (area.Available)
-                TextDimmed($"Zoom : {area.MapScale:0.00}  |  {area.PixelsPerYalm:0.00} px par yalm  |  ton icône : {area.Self.X:0}, {area.Self.Y:0}");
-            TextDimmed($"Joueurs détectés : {plugin.Scanner.TotalDetected}  |  affichés : {plugin.DisplayedPlayers.Count}");
-        });
-
-        if (FancyButton("##repo", "Ouvrir la page GitHub", FontAwesomeIcon.ExternalLinkAlt, ButtonSize("Ouvrir la page GitHub", FontAwesomeIcon.ExternalLinkAlt), primary: false))
-            Util.OpenLink(RepoUrl);
-    }
-
-    /// <summary>Une commande et ce qu'elle fait, sur une ligne simple : les commandes se suivent de près.</summary>
-    private void CommandRow(string command, string description)
-    {
-        using (ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, new Vector2(16f * S, 4f * S)))
-        {
-            ImGui.TextColored(Accent, command);
-            ImGui.SameLine();
-            ImGui.TextColored(TextDim, description);
-        }
-    }
 }
