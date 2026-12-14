@@ -135,7 +135,7 @@ public sealed partial class ConfigWindow : Window, IDisposable
                                  .Push(ImGuiCol.Separator, Line);
 
         if (!dial.Draw("MiniRadar", Array.IndexOf(Sections, page), S, Accent,
-                       i => page = Sections[i], DrawPage, DrawAnimatedBackground))
+                       i => page = Sections[i], DrawPage))
             IsOpen = false;
     }
 
@@ -480,7 +480,6 @@ public sealed partial class ConfigWindow : Window, IDisposable
         Block(() =>
         {
             changed |= ColorRow("Couleur d'accent", null, Cfg.AccentColor, v => Cfg.AccentColor = v);
-            changed |= ToggleRow("Fond animé", "Halos lumineux et particules derrière les réglages.", Cfg.AnimatedSettingsBackground, v => Cfg.AnimatedSettingsBackground = v);
             changed |= SliderRow("Opacité du fond", "À zéro, seul le contenu reste visible.", Cfg.SettingsOpacity, 0f, 1f, "%.2f", v => Cfg.SettingsOpacity = v);
         });
 
