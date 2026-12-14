@@ -20,23 +20,12 @@ public sealed partial class ConfigWindow : Window, IDisposable
 {
     private enum Page { Home, Players, Display, About }
 
-    // La navigation, rangée par thème : chaque groupe a son petit titre dans la barre latérale.
-    private static readonly (string Group, (Page Page, FontAwesomeIcon Icon, string Label)[] Items)[] Navigation =
-    {
-        ("Radar", new[]
-        {
-            (Page.Home, FontAwesomeIcon.Home, "Accueil"),
-            (Page.Players, FontAwesomeIcon.Users, "Joueurs"),
-        }),
-        ("Réglages", new[]
-        {
-            (Page.Display, FontAwesomeIcon.Palette, "Affichage"),
-        }),
-        ("Plus", new[]
-        {
-            (Page.About, FontAwesomeIcon.InfoCircle, "À propos"),
-        }),
-    };
+    private static readonly Page[] Sections = { Page.Home, Page.Players, Page.Display, Page.About };
+    private readonly Powerl3ss.Settings.SettingsDial dial = new(
+        (FontAwesomeIcon.Home, "Accueil"),
+        (FontAwesomeIcon.Users, "Joueurs"),
+        (FontAwesomeIcon.Palette, "Affichage"),
+        (FontAwesomeIcon.InfoCircle, "À propos"));
 
     private const string RepoUrl = "https://github.com/Powerl3ss/MiniRadar";
 
@@ -57,7 +46,7 @@ public sealed partial class ConfigWindow : Window, IDisposable
                ImGuiWindowFlags.NoScrollWithMouse | ImGuiWindowFlags.NoCollapse)
     {
         this.plugin = plugin;
-        Size = new Vector2(1000, 720);
+        Size = new Vector2(1090, 720);
         SizeCondition = ImGuiCond.FirstUseEver;
         SizeConstraints = ExpandedConstraints;
 
@@ -211,7 +200,7 @@ public sealed partial class ConfigWindow : Window, IDisposable
         lastSize = size;
         var origin = ImGui.GetWindowPos();
         var margin = PanelGap;
-        var sidebarW = 216f * S;
+        var sidebarW = Math.Clamp(size.X - 650f * S, 216f * S, 398f * S);
         var drawList = ImGui.GetWindowDrawList();
 
         DrawAnimatedBackground(origin, size);
@@ -252,60 +241,19 @@ public sealed partial class ConfigWindow : Window, IDisposable
         using (titleFont.Push())
         {
             ImGui.SetCursorPos(new Vector2(x + logoSize + 10f * S, y + MathF.Round((logoSize - ImGui.GetTextLineHeight()) / 2f)));
-            ImGui.TextUnformatted("BetterChat");
+            ImGui.TextUnformatted("MiniRadar");
         }
 
         ImGui.SetCursorPos(new Vector2(x + width - FrameH, y + (logoSize - FrameH) / 2f));
         if (IconButton("##close", FontAwesomeIcon.Times))
             IsOpen = false;
 
-        y += logoSize + 22f * S;
-
-        // Les pages, par groupe. Le surlignage de la page active glisse jusqu'à la nouvelle.
-        var itemH = 33f * S;
-        var activeY = y;
-        var positions = new List<(Page Page, FontAwesomeIcon Icon, string Label, float Y)>();
-        foreach (var (group, items) in Navigation)
-        {
-            ImGui.SetCursorPos(new Vector2(x + 8f * S, y));
-            ImGui.TextColored(TextFaint, group.ToUpperInvariant());
-            y += ImGui.GetTextLineHeight() + 4f * S;
-
-            foreach (var (target, icon, label) in items)
-            {
-                positions.Add((target, icon, label, y));
-                if (target == page)
-                    activeY = y;
-                y += itemH + 1f * S;
-            }
-
-            y += 8f * S;
-        }
-
-        var slide = Animate(ImGui.GetID("##navHighlight"), activeY, 18f);
-        var highlightMin = origin + new Vector2(x, slide);
-        drawList.AddRectFilled(highlightMin, highlightMin + new Vector2(width, itemH), Col(InputBg), 11f * S);
-
-        foreach (var (target, icon, label, itemY) in positions)
-        {
-            ImGui.SetCursorPos(new Vector2(x, itemY));
-            var itemMin = ImGui.GetCursorScreenPos();
-            var itemMax = itemMin + new Vector2(width, itemH);
-            if (ImGui.InvisibleButton($"##nav{target}", itemMax - itemMin))
-                page = target;
-
-            var hovered = ImGui.IsItemHovered();
-            var active = page == target;
-            if (!active && hovered)
-                drawList.AddRectFilled(itemMin, itemMax, Col(HoverOverlay), 11f * S);
-
-            var iconBox = new Vector2(itemH, itemH);
-            DrawIconCentered(icon, itemMin + new Vector2(4f * S, 0f), itemMin + new Vector2(4f * S, 0f) + iconBox, active ? Accent : hovered ? TextMain : TextDim);
-            // L'icône et les majuscules du texte sont centrées sur le milieu de la ligne, chacune sur son dessin.
-            var textY = MathF.Round(itemMin.Y + itemH / 2f - CapMiddle());
-            drawList.AddText(new Vector2(itemMin.X + itemH + 4f * S, textY), Col(active || hovered ? TextMain : TextDim), label);
-        }
-
+        var body = min + new Vector2(pad, logoSize + pad * 2f + 10f * S);
+        var end = max - new Vector2(pad);
+        if (end.Y - body.Y < Sections.Length * 32f * S) return;
+        drawList.AddLine(body - new Vector2(0, 8f * S), new Vector2(end.X, body.Y - 8f * S), Col(Line));
+        var index = Array.IndexOf(Sections, page);
+        page = Sections[dial.Draw(body, end, Math.Max(0, index), S, Accent)];
     }
 
     private void DrawLogo(float size)
