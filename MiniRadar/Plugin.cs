@@ -72,7 +72,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
         // Infobulles : même style que les autres plugins, avec la couleur d'accent choisie.
-        Tip.AccentProvider = () => Configuration.AccentColor;
+        Tip.Fonts.Init(PluginInterface.UiBuilder.FontAtlas);
 
         Scanner = new PlayerScanner(Configuration);
         overlay = new MinimapOverlay(this);
@@ -95,6 +95,7 @@ public sealed class Plugin : IDalamudPlugin
 
     public void Dispose()
     {
+        Tip.Fonts.Dispose();
         Framework.Update -= OnFrameworkUpdate;
         ClientState.TerritoryChanged -= OnTerritoryChanged;
         PluginInterface.UiBuilder.Draw -= overlay.Draw;

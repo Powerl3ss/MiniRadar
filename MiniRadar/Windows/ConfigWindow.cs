@@ -82,10 +82,10 @@ public sealed partial class ConfigWindow : Window, IDisposable
         Size = new Vector2(Powerl3ss.Settings.SettingsDial.Diameter(S));
         Flags = dial.Prepare(S);
         windowStyle = ImRaii.PushStyle(ImGuiStyleVar.WindowPadding, Vector2.Zero)
-                            .Push(ImGuiStyleVar.WindowRounding, 12f * S)
+                            .Push(ImGuiStyleVar.WindowRounding, 0f)
                             .Push(ImGuiStyleVar.WindowBorderSize, 1f);
         windowColors = ImRaii.PushColor(ImGuiCol.WindowBg, WindowBg with { W = Math.Clamp(Cfg.SettingsOpacity, 0f, 1f) })
-                             .Push(ImGuiCol.Border, Line);
+                             .Push(ImGuiCol.Border, Tip.Rule);
 
     }
 
@@ -104,10 +104,12 @@ public sealed partial class ConfigWindow : Window, IDisposable
 
     public override void Draw()
     {
-        using var style = ImRaii.PushStyle(ImGuiStyleVar.FrameRounding, 7f * S)
-                                .Push(ImGuiStyleVar.GrabRounding, 7f * S)
-                                .Push(ImGuiStyleVar.PopupRounding, 8f * S)
-                                .Push(ImGuiStyleVar.ScrollbarRounding, 8f * S)
+        using var style = ImRaii.PushStyle(ImGuiStyleVar.FrameRounding, 0f)
+                                .Push(ImGuiStyleVar.GrabRounding, 0f)
+                                .Push(ImGuiStyleVar.PopupRounding, 0f)
+                                .Push(ImGuiStyleVar.ScrollbarRounding, 0f)
+                                .Push(ImGuiStyleVar.ChildRounding, 0f)
+                                .Push(ImGuiStyleVar.FrameBorderSize, 1f)
                                 .Push(ImGuiStyleVar.ScrollbarSize, 8f * S)
                                 .Push(ImGuiStyleVar.FramePadding, new Vector2(9f, 5f) * S)
                                 .Push(ImGuiStyleVar.ItemSpacing, new Vector2(8f, 8f) * S)
@@ -118,6 +120,7 @@ public sealed partial class ConfigWindow : Window, IDisposable
                                  .Push(ImGuiCol.FrameBg, InputBg)
                                  .Push(ImGuiCol.FrameBgHovered, InputBgHover)
                                  .Push(ImGuiCol.FrameBgActive, InputBgHover)
+                                 .Push(ImGuiCol.Border, Tip.Rule)
                                  .Push(ImGuiCol.Button, InputBg)
                                  .Push(ImGuiCol.ButtonHovered, InputBgHover)
                                  .Push(ImGuiCol.ButtonActive, AccentSoft)
@@ -127,12 +130,16 @@ public sealed partial class ConfigWindow : Window, IDisposable
                                  .Push(ImGuiCol.CheckMark, Accent)
                                  .Push(ImGuiCol.SliderGrab, TextMain)
                                  .Push(ImGuiCol.SliderGrabActive, White)
-                                 .Push(ImGuiCol.PopupBg, new Vector4(0.09f, 0.10f, 0.13f, 0.98f))
+                                 .Push(ImGuiCol.PopupBg, Tip.Background)
                                  .Push(ImGuiCol.ScrollbarBg, Vector4.Zero)
-                                 .Push(ImGuiCol.ScrollbarGrab, new Vector4(1f, 1f, 1f, 0.12f))
-                                 .Push(ImGuiCol.ScrollbarGrabHovered, new Vector4(1f, 1f, 1f, 0.20f))
+                                 .Push(ImGuiCol.ScrollbarGrab, Tip.Mist with { W = 0.14f })
+                                 .Push(ImGuiCol.ScrollbarGrabHovered, Tip.Mist with { W = 0.24f })
                                  .Push(ImGuiCol.ScrollbarGrabActive, AccentBorder)
                                  .Push(ImGuiCol.Separator, Line);
+
+        // Le contenu des pages est en Inter fine, comme les HUD ; la roue garde ses propres polices.
+
+        using var interFont = Tip.Fonts.Push(false, ImGui.GetFontSize());
 
         if (!dial.Draw("MiniRadar", Array.IndexOf(Sections, page), S, Accent,
                        i => page = Sections[i], DrawPage))
@@ -479,7 +486,6 @@ public sealed partial class ConfigWindow : Window, IDisposable
         SectionTitle("Fenêtre de réglages");
         Block(() =>
         {
-            changed |= ColorRow("Couleur d'accent", null, Cfg.AccentColor, v => Cfg.AccentColor = v);
             changed |= SliderRow("Opacité du fond", "À zéro, seul le contenu reste visible.", Cfg.SettingsOpacity, 0f, 1f, "%.2f", v => Cfg.SettingsOpacity = v);
         });
 
