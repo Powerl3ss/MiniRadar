@@ -211,6 +211,7 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MiniRadar", P
 
     private void Look()
     {
+        ThemeRows();
         Group("Points");
         Percent("Opacité des points", "Pour tous les joueurs, en plus de la transparence de leur couleur.", Cfg.Opacity, D.Opacity, 10f, 100f, v => Cfg.Opacity = v);
         Slider("Taille sur la grande carte", "Par rapport à la minimap.", Cfg.AreaMapDotScale, D.AreaMapDotScale, 0.5f, 3f, 0.1f, " x",

@@ -33,8 +33,13 @@ public class CategoryStyle
 }
 
 [Serializable]
-public class Configuration : IPluginConfiguration
+public class Configuration : IPluginConfiguration, Windows.IThemeConfig
 {
+    // --- Thème (voir ThemeLink) ---
+    public string ThemeName { get; set; } = "Carbone";
+    public bool ThemeAlone { get; set; }
+    public long ThemeStamp { get; set; }
+
     public int Version { get; set; } = 1;
     public int Theme { get; set; } // 1 : couleurs du thème Carbone appliquées
 
