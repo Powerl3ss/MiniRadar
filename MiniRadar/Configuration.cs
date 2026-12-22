@@ -77,9 +77,6 @@ public class Configuration : IPluginConfiguration
     /// <summary>Moitié du côté d'une minimap carrée (0 = taille lue dans le jeu).</summary>
     public float SquareHalfSize { get; set; } = 0f;
 
-    // --- Fenêtre de réglages ---
-    public Vector4 AccentColor { get; set; } = new(0.30f, 0.65f, 1.00f, 1.00f);
-
     /// <summary>Une seule fois : les couleurs d'origine passent à celles du thème. Une couleur choisie ne change pas.</summary>
     public void ApplyTheme()
     {

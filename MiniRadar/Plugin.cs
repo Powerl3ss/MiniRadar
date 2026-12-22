@@ -31,7 +31,6 @@ public sealed class Plugin : IDalamudPlugin
 
     private const string CommandName = "/radar";
     private const string LongCommandName = "/miniradar";
-    private const string ChatPrefix = "[MiniRadar] ";
 
     public Configuration Configuration { get; }
     public readonly WindowSystem WindowSystem = new("MiniRadar");
@@ -126,9 +125,11 @@ public sealed class Plugin : IDalamudPlugin
             case "debug":
                 Print(DiagnosticLine());
                 break;
-            default:
+            case "":
                 ToggleRadar();
-                Print(Configuration.RadarVisible ? "Points affichés sur la minimap." : "Points masqués.");
+                break;
+            default:
+                Common.Unknown(ChatGui, "MiniRadar", command, args, "config", "debug");
                 break;
         }
     }
@@ -186,9 +187,9 @@ public sealed class Plugin : IDalamudPlugin
 
         if (!Configuration.RadarVisible)
             return "Points masqués";
-        if (Configuration.HideInCombat && Condition[ConditionFlag.InCombat])
+        if (Configuration.HideInCombat && Common.InCombat(Condition))
             return "Masqué en combat";
-        if (Configuration.HideInDuty && (Condition[ConditionFlag.BoundByDuty] || Condition[ConditionFlag.BoundByDuty56] || Condition[ConditionFlag.BoundByDuty95]))
+        if (Configuration.HideInDuty && Common.InDuty(Condition))
             return "Masqué en instance";
         return null;
     }
@@ -243,7 +244,7 @@ public sealed class Plugin : IDalamudPlugin
         $"échelle {Minimap.Scale:0.00}  |  zoom {Minimap.Zoom:0.00}  |  rotation {Minimap.Rotation:0.00}{(Minimap.NorthLocked ? " (nord fixe)" : string.Empty)}  |  " +
         $"carte {Minimap.MapId}, échelle {Minimap.ZoneScale:0.00}  |  zone {Minimap.AreaHalfSize:0.0}, bord {EdgeSize(Minimap):0.0}  |  " +
         $"grande carte : {(AreaMap.Status is { Length: > 0 } status ? status.ToLowerInvariant() : "fermée")}, zoom {AreaMap.MapScale:0.00}, {AreaMap.PixelsPerYalm:0.00} px/yalm, " +
-        $"toi en {AreaMap.Self.X:0},{AreaMap.Self.Y:0}  |  joueurs détectés : {Scanner.TotalDetected}";
+        $"personnage en {AreaMap.Self.X:0},{AreaMap.Self.Y:0}  |  joueurs détectés : {Scanner.TotalDetected}";
 
     // ------------------------------------------------------------ Fenêtres
 
@@ -255,5 +256,5 @@ public sealed class Plugin : IDalamudPlugin
         Configuration.Save();
     }
 
-    public static void Print(string message) => ChatGui.Print(ChatPrefix + message);
+    public static void Print(string message) => Common.Reply(ChatGui, "MiniRadar", message);
 }

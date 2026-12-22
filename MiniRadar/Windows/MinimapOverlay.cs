@@ -131,7 +131,7 @@ public sealed class MinimapOverlay
     {
         var alpha = style.Color.W * Cfg.Opacity * surfaceAlpha * (dot.OnEdge ? Cfg.EdgeOpacity : 1f);
         var fill = ImGui.ColorConvertFloat4ToU32(style.Color with { W = alpha });
-        var outline = ImGui.ColorConvertFloat4ToU32(new Vector4(0f, 0f, 0f, 0.80f * alpha));
+        var outline = ImGui.ColorConvertFloat4ToU32(Tip.Shadow with { W = 0.80f * alpha });
         var thickness = MathF.Max(1f, dotScale);
         DrawShape(drawList, style.Shape, dot.Position, dot.Radius, fill, style.Outline ? outline : 0u, thickness);
 
@@ -140,7 +140,7 @@ public sealed class MinimapOverlay
 
         var height = ImGui.GetTextLineHeight();
         var text = dot.Position + new Vector2(dot.Radius + 3f * dotScale, -height / 2f);
-        drawList.AddText(text + Vector2.One, ImGui.ColorConvertFloat4ToU32(new Vector4(0f, 0f, 0f, alpha)), dot.Player.Name);
+        drawList.AddText(text + Vector2.One, ImGui.ColorConvertFloat4ToU32(Tip.Shadow with { W = alpha }), dot.Player.Name);
         drawList.AddText(text, fill, dot.Player.Name);
     }
 
@@ -217,17 +217,28 @@ public sealed class MinimapOverlay
         if (hovered.Count == 0)
             return;
 
+        var ordered = hovered.OrderByDescending(d => d.Player.Category).ThenBy(d => d.Player.Distance).Take(MaxTooltipLines);
         using (Tip.Begin())
         {
-            foreach (var dot in hovered.OrderByDescending(d => d.Player.Category).ThenBy(d => d.Player.Distance).Take(MaxTooltipLines))
-            {
-                Tip.DotLine(Cfg.Style(dot.Player.Category).Color with { W = 1f }, dot.Player.Name);
-                ImGui.SameLine(0, 8f * ImGuiHelpers.GlobalScale);
-                Tip.Note($"{dot.Player.Distance:0} yalms");
-            }
+            // Un seul joueur : son nom sert de titre. Plusieurs : leur nombre, puis une ligne par joueur.
+            var single = hovered.Count == 1;
+            Tip.Title(single ? hovered[0].Player.Name : $"{hovered.Count} joueurs");
+            foreach (var dot in ordered)
+                Tip.DotLine(Cfg.Style(dot.Player.Category).Color with { W = 1f }, single ? CategoryName(dot.Player.Category) : dot.Player.Name,
+                            $"{dot.Player.Distance:0} yalms");
 
-            if (hovered.Count > MaxTooltipLines)
-                Tip.Note($"et {hovered.Count - MaxTooltipLines} autre(s)");
+            var more = hovered.Count - MaxTooltipLines;
+            if (more > 0)
+                Tip.Note(more == 1 ? "et 1 autre" : $"et {more} autres");
         }
     }
+
+    private static string CategoryName(RadarCategory category) => category switch
+    {
+        RadarCategory.Friend => "Ami",
+        RadarCategory.FreeCompany => "Compagnie",
+        RadarCategory.Party => "Groupe",
+        RadarCategory.Alliance => "Alliance",
+        _ => "Autre joueur",
+    };
 }

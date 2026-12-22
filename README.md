@@ -9,7 +9,7 @@ Affiche sur la minimap de Final Fantasy XIV un petit point pour chaque joueur d�
 1. En jeu, tape `/xlsettings` → onglet **Experimental**.
 2. Dans **Custom Plugin Repositories**, colle ce lien, coche **Enabled**, clique sur **+** puis **Save** :
    ```
-   https://raw.githubusercontent.com/Powerl3ss/MiniRadar/main/repo.json
+   https://raw.githubusercontent.com/Powerl3ss/Powerl3ssPlugins/main/repo.json
    ```
 3. Tape `/xlplugins`, cherche **MiniRadar** et installe-le.
 
@@ -57,7 +57,7 @@ Sur la grande carte, les joueurs sont placés à partir de l'icône de ton perso
 
 ## Si les points sont décalés
 
-Ouvre `/radar config` → **Affichage** → **Calibrage**. Active le repère : la croix doit tomber sur ton personnage et la ligne sur le bord de la carte. Avec une minimap carrée, choisis d'abord **Carrée** dans **Affichage → Minimap et portée** : sa taille est lue dans le jeu, et le curseur **Taille du carré** permet de la corriger. Pour vérifier les positions, active la catégorie **Groupe** avec une autre personne : son point doit tomber sur l'icône du jeu.
+Ouvre `/radar config` → **Minimap** → **Calibrage**. Active le repère : la croix doit tomber sur ton personnage et la ligne sur le bord de la carte. Avec une minimap carrée, choisis d'abord **Carrée** dans **Forme de la minimap**, en haut du même onglet : sa taille est lue dans le jeu, et le curseur **Taille du carré** permet de la corriger. Pour vérifier les positions, active la catégorie **Groupe** avec une autre personne : son point doit tomber sur l'icône du jeu.
 
 ## Crédits
 

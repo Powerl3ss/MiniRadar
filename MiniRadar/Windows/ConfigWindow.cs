@@ -134,7 +134,7 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MiniRadar", P
             shown++;
             var world = plugin.WorldName(player.HomeWorld);
             ImGui.PushID(known);
-            if (Begin(player.Name, detail: world))
+            if (Begin(player.Name, "Son monde d'origine, et à droite sa distance en yalms. Le point a la couleur de sa catégorie.", detail: world))
             {
                 var (top, bottom) = RowSpan;
                 var style = Cfg.Style(player.Category);
@@ -170,13 +170,13 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MiniRadar", P
         var corner = new Vector2(radius, radius);
         if (Cfg.MapShape == MinimapShape.Square)
         {
-            drawList.AddRectFilled(center - corner, center + corner, Col(new Vector4(0f, 0f, 0f, 0.25f)));
+            drawList.AddRectFilled(center - corner, center + corner, Col(Tip.Shadow with { W = 0.25f }));
             drawList.AddRect(center - corner, center + corner, Col(Tip.Graphite with { W = 0.45f }), 0f, ImDrawFlags.None, 1.5f * S);
             drawList.AddRect(center - corner / 2f, center + corner / 2f, Col(Tip.Rule));
         }
         else
         {
-            drawList.AddCircleFilled(center, radius, Col(new Vector4(0f, 0f, 0f, 0.25f)), 64);
+            drawList.AddCircleFilled(center, radius, Col(Tip.Shadow with { W = 0.25f }), 64);
             drawList.AddCircle(center, radius, Col(Tip.Graphite with { W = 0.45f }), 64, 1.5f * S);
             drawList.AddCircle(center, radius / 2f, Col(Tip.Rule), 64);
         }
@@ -199,7 +199,7 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MiniRadar", P
                 if ((int)player.Category != rank)
                     continue;
                 var point = MinimapProjection.Project(geometry, self, player.Position, clampToEdge: true);
-                MinimapOverlay.DrawShape(drawList, style.Shape, point.Position, style.Size * 1.3f * S, Col(style.Color), style.Outline ? Col(new Vector4(0f, 0f, 0f, 0.8f)) : 0u, 1f);
+                MinimapOverlay.DrawShape(drawList, style.Shape, point.Position, style.Size * 1.3f * S, Col(style.Color), style.Outline ? Col(Tip.Shadow with { W = 0.8f }) : 0u, 1f);
             }
         }
 

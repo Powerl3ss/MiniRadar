@@ -5,9 +5,8 @@
     <!-- Champs du manifeste affichés dans /xlplugins -->
     <Author>Powerl3ss</Author>
     <Name>MiniRadar</Name>
-    <!-- Exigée par DalamudPackager, puis vidée par la GitHub Action pour n'afficher que la ligne des commandes. -->
-    <Description>MiniRadar</Description>
-    <Punchline>Les joueurs autour de toi sur la minimap : amis, compagnie et autres, chacun sa couleur.</Punchline>
+    <Description>/radar affiche ou masque les points, /radar config ouvre les réglages. Un point sur la minimap et la grande carte pour chaque joueur autour du personnage, avec une couleur pour les amis, la compagnie, le groupe et l'alliance. Désactivé en JcJ.</Description>
+    <Punchline>Les joueurs autour du personnage sur la minimap : amis, compagnie et autres, chacun sa couleur.</Punchline>
     <RepoUrl>https://github.com/Powerl3ss/MiniRadar</RepoUrl>
     <Tags>minimap;radar;friends;fc;players</Tags>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
