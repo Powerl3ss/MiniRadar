@@ -3,8 +3,8 @@
     "Author": "Powerl3ss",
     "Name": "MiniRadar",
     "InternalName": "MiniRadar",
-    "AssemblyVersion": "0.6.2.0",
-    "Description": "",
+    "AssemblyVersion": "0.6.3.0",
+    "Description": "/radar affiche ou masque les points, /radar config ouvre les réglages. Un point sur la minimap et la grande carte pour chaque joueur autour du personnage, avec une couleur pour les amis, la compagnie, le groupe et l'alliance. Désactivé en JcJ.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/Powerl3ss/MiniRadar",
     "Tags": [
@@ -19,7 +19,7 @@
     "LoadSync": false,
     "CanUnloadAsync": false,
     "LoadPriority": 0,
-    "Punchline": "Les joueurs autour de toi sur la minimap : amis, compagnie et autres, chacun sa couleur.",
+    "Punchline": "Les joueurs autour du personnage sur la minimap : amis, compagnie et autres, chacun sa couleur.",
     "AcceptsFeedback": true,
     "DownloadLinkInstall": "https://github.com/Powerl3ss/MiniRadar/releases/latest/download/latest.zip",
     "DownloadLinkTesting": "https://github.com/Powerl3ss/MiniRadar/releases/latest/download/latest.zip",
@@ -27,6 +27,6 @@
     "IconUrl": "https://raw.githubusercontent.com/Powerl3ss/MiniRadar/main/MiniRadar/images/icon.png",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "LastUpdate": 1797931560
+    "LastUpdate": 1797933284
   }
 ]
