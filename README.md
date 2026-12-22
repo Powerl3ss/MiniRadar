@@ -59,6 +59,10 @@ Sur la grande carte, les joueurs sont placés à partir de l'icône de ton perso
 
 Ouvre `/radar config` → **Minimap** → **Calibrage**. Active le repère : la croix doit tomber sur ton personnage et la ligne sur le bord de la carte. Avec une minimap carrée, choisis d'abord **Carrée** dans **Forme de la minimap**, en haut du même onglet : sa taille est lue dans le jeu, et le curseur **Taille du carré** permet de la corriger. Pour vérifier les positions, active la catégorie **Groupe** avec une autre personne : son point doit tomber sur l'icône du jeu.
 
+## Thèmes
+
+Réglages → **Apparence** → **Thème** : **Carbone** (sombre, angles droits, ambre) ou **Observatoire** (presque noir, coins arrondis, vert et violet). **Appliquer à** choisit si le thème vaut pour tous les plugins Powerl3ss ou pour celui-ci seulement. Les tailles restent les mêmes.
+
 ## Crédits
 
 Le calcul de la position sur la minimap reprend la méthode de [MiniMappingway](https://github.com/jaycewhite/MiniMappingway) (jaycewhite, licence MIT).
