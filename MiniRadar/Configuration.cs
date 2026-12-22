@@ -50,7 +50,6 @@ public class Configuration : IPluginConfiguration
     // --- Affichage ---
     public bool RadarVisible { get; set; } = true;
     public float Opacity { get; set; } = 1f;
-    public bool ScaleWithMinimap { get; set; } = true;
     public bool ShowTooltips { get; set; } = true;
 
     /// <summary>Distance maximale en yalms (0 = tous les joueurs que le jeu connaît).</summary>

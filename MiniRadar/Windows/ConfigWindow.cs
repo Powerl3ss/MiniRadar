@@ -58,7 +58,7 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MiniRadar", P
                Cfg.ShowOnAreaMap, D.ShowOnAreaMap, v => Cfg.ShowOnAreaMap = v);
 
         Group("Visibilité");
-        Several("Masquer quand", "Les points disparaissent aussi en JcJ, pendant les cinématiques et quand la carte est masquée.",
+        Several("Masquer quand", "Plusieurs choix possibles. L'affichage revient tout seul ensuite.",
                 ("En combat", Cfg.HideInCombat, D.HideInCombat, v => Cfg.HideInCombat = v),
                 ("En instance", Cfg.HideInDuty, D.HideInDuty, v => Cfg.HideInDuty = v));
 
@@ -212,10 +212,7 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MiniRadar", P
     private void Look()
     {
         Group("Points");
-        PreviewRow();
         Percent("Opacité des points", "Pour tous les joueurs, en plus de la transparence de leur couleur.", Cfg.Opacity, D.Opacity, 10f, 100f, v => Cfg.Opacity = v);
-        Toggle("Suivre la taille de la minimap", "Les points grandissent avec la minimap agrandie dans la disposition de l'interface.",
-               Cfg.ScaleWithMinimap, D.ScaleWithMinimap, v => Cfg.ScaleWithMinimap = v);
         Slider("Taille sur la grande carte", "Par rapport à la minimap.", Cfg.AreaMapDotScale, D.AreaMapDotScale, 0.5f, 3f, 0.1f, " x",
                v => Cfg.AreaMapDotScale = v, Cfg.ShowOnAreaMap);
         Toggle("Infobulle au survol", "Le nom et la distance du joueur sous la souris.", Cfg.ShowTooltips, D.ShowTooltips, v => Cfg.ShowTooltips = v);

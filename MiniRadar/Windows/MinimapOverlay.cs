@@ -45,7 +45,7 @@ public sealed class MinimapOverlay
         var geometry = plugin.BuildGeometry(map, viewport);
         if (map.Available)
         {
-            var dotScale = Cfg.ScaleWithMinimap ? map.Scale : ImGuiHelpers.GlobalScale;
+            var dotScale = map.Scale;
             if (plugin.CalibrationGuide)
                 DrawCalibrationGuide(drawList, geometry);
 
@@ -59,7 +59,7 @@ public sealed class MinimapOverlay
 
         if (area.Available)
         {
-            var dotScale = (Cfg.ScaleWithMinimap ? area.Scale : ImGuiHelpers.GlobalScale) * Cfg.AreaMapDotScale;
+            var dotScale = area.Scale * Cfg.AreaMapDotScale;
             var count = dots.Count;
             CollectAreaMapDots(area, viewport, areaMin, areaMax, dotScale);
 
