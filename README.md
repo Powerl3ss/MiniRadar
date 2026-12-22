@@ -33,7 +33,7 @@ Affiche sur la minimap de Final Fantasy XIV un petit point pour chaque joueur d�
 - Repère et décalages de calibrage, si les points ne tombent pas juste.
 
 **Les réglages**
-- Accueil : nombre de joueurs par catégorie, radar en grand avec le nord en haut, liste de tes proches avec leur distance.
+- Onglet Alentours : nombre de joueurs par catégorie, radar en grand avec le nord en haut, liste de tes proches avec leur distance.
 
 ## Ce que le plugin voit
 
