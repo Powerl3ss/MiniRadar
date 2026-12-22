@@ -15,7 +15,6 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MiniRadar", P
     private Configuration Cfg => plugin.Configuration;
 
     protected override IReadOnlyList<string> Tabs { get; } = new[] { "Minimap", "Joueurs", "Alentours", "Apparence" };
-    protected override float Opacity => Cfg.SettingsOpacity;
 
     public override void OnClose()
     {
@@ -220,7 +219,5 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MiniRadar", P
         Slider("Taille sur la grande carte", "Par rapport à la minimap.", Cfg.AreaMapDotScale, D.AreaMapDotScale, 0.5f, 3f, 0.1f, " x",
                v => Cfg.AreaMapDotScale = v, Cfg.ShowOnAreaMap);
         Toggle("Infobulle au survol", "Le nom et la distance du joueur sous la souris.", Cfg.ShowTooltips, D.ShowTooltips, v => Cfg.ShowTooltips = v);
-        Group("Fenêtre de réglages");
-        Percent("Opacité de la fenêtre", "À 0, seul le contenu de cette fenêtre reste visible.", Cfg.SettingsOpacity, D.SettingsOpacity, 0f, 100f, v => Cfg.SettingsOpacity = v);
     }
 }

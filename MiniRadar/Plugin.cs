@@ -118,6 +118,8 @@ public sealed class Plugin : IDalamudPlugin
         switch (args.Trim().ToLowerInvariant())
         {
             case "config":
+            case "reglages":
+            case "réglages":
             case "settings":
                 ToggleConfigUi();
                 break;
@@ -186,7 +188,7 @@ public sealed class Plugin : IDalamudPlugin
             return "Points masqués";
         if (Configuration.HideInCombat && Condition[ConditionFlag.InCombat])
             return "Masqué en combat";
-        if (Configuration.HideInDuty && Condition[ConditionFlag.BoundByDuty])
+        if (Configuration.HideInDuty && (Condition[ConditionFlag.BoundByDuty] || Condition[ConditionFlag.BoundByDuty56] || Condition[ConditionFlag.BoundByDuty95]))
             return "Masqué en instance";
         return null;
     }

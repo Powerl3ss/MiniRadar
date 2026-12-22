@@ -79,7 +79,6 @@ public class Configuration : IPluginConfiguration
 
     // --- Fenêtre de réglages ---
     public Vector4 AccentColor { get; set; } = new(0.30f, 0.65f, 1.00f, 1.00f);
-    public float SettingsOpacity { get; set; } = 0.97f;
 
     /// <summary>Une seule fois : les couleurs d'origine passent à celles du thème. Une couleur choisie ne change pas.</summary>
     public void ApplyTheme()
