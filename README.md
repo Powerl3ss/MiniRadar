@@ -78,6 +78,6 @@ MiniRadar/
 ├── images/                logo
 └── Windows/
     ├── MinimapOverlay.cs  dessine les points et l'infobulle
-    └── ConfigWindow*.cs   les réglages (même base que DailyToDo et DPSmeter)
+    └── ConfigWindow.cs    les réglages (fenêtre commune : SettingsPanel.cs)
 Tests/MiniRadar.Tests/     tests de la logique : dotnet run depuis ce dossier
 ```
