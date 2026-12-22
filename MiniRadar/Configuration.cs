@@ -36,15 +36,16 @@ public class CategoryStyle
 public class Configuration : IPluginConfiguration
 {
     public int Version { get; set; } = 1;
+    public int Theme { get; set; } // 1 : couleurs du thème Carbone appliquées
 
     // --- Catégories ---
-    public CategoryStyle Friends { get; set; } = new() { Color = new(1.00f, 0.69f, 0.18f, 1f), Size = 3.5f };
+    public CategoryStyle Friends { get; set; } = new() { Color = new(0.941f, 0.659f, 0f, 1f), Size = 3.5f };
     public CategoryStyle FreeCompany { get; set; } = new() { Color = new(0.28f, 0.88f, 0.54f, 1f), Size = 3.5f };
 
     // Le jeu affiche déjà le groupe et l'alliance sur la minimap : désactivés au départ.
     public CategoryStyle Party { get; set; } = new() { Enabled = false, Color = new(0.39f, 0.71f, 1.00f, 1f), Size = 3f };
     public CategoryStyle Alliance { get; set; } = new() { Enabled = false, Color = new(0.68f, 0.56f, 1.00f, 1f), Size = 3f };
-    public CategoryStyle Others { get; set; } = new() { Color = new(0.82f, 0.86f, 0.92f, 0.85f), Size = 2.5f };
+    public CategoryStyle Others { get; set; } = new() { Color = new(0.965f, 0.973f, 0.969f, 0.85f), Size = 2.5f };
 
     // --- Affichage ---
     public bool RadarVisible { get; set; } = true;
@@ -79,6 +80,17 @@ public class Configuration : IPluginConfiguration
     // --- Fenêtre de réglages ---
     public Vector4 AccentColor { get; set; } = new(0.30f, 0.65f, 1.00f, 1.00f);
     public float SettingsOpacity { get; set; } = 0.97f;
+
+    /// <summary>Une seule fois : les couleurs d'origine passent à celles du thème. Une couleur choisie ne change pas.</summary>
+    public void ApplyTheme()
+    {
+        if (Theme >= 1) return;
+        Theme = 1;
+        var fresh = new Configuration();
+        if (Vector4.Distance(Friends.Color, new Vector4(1.00f, 0.69f, 0.18f, 1f)) < 0.01f) Friends.Color = fresh.Friends.Color;
+        if (Vector4.Distance(Others.Color, new Vector4(0.82f, 0.86f, 0.92f, 0.85f)) < 0.01f) Others.Color = fresh.Others.Color;
+        Save();
+    }
 
     public CategoryStyle Style(RadarCategory category) => category switch
     {

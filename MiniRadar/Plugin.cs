@@ -71,6 +71,7 @@ public sealed class Plugin : IDalamudPlugin
     public Plugin()
     {
         Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
+        Configuration.ApplyTheme();
         // Infobulles : même style que les autres plugins, avec la couleur d'accent choisie.
         Tip.Fonts.Init(PluginInterface.UiBuilder.FontAtlas);
 

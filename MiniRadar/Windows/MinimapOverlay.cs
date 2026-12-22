@@ -185,7 +185,7 @@ public sealed class MinimapOverlay
 
     private static void DrawCalibrationGuide(ImDrawListPtr drawList, in MinimapGeometry geometry)
     {
-        var color = ImGui.ColorConvertFloat4ToU32(new Vector4(1f, 0.25f, 0.85f, 0.95f));
+        var color = ImGui.ColorConvertFloat4ToU32(Tip.Amber);
         var arm = geometry.EdgeRadius * 0.14f;
         if (geometry.Shape == MinimapShape.Square)
             drawList.AddRect(geometry.Center - new Vector2(geometry.EdgeRadius), geometry.Center + new Vector2(geometry.EdgeRadius), color, 0f, ImDrawFlags.None, 1.5f);
